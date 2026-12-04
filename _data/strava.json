@@ -1,20 +1,20 @@
 {
-  "name": "Walk in the woods",
+  "name": "Errands",
   "type": "Walk",
-  "distance": "1.84",
-  "duration": 32,
-  "elevation": 37,
-  "date": "2026-11-27T18:04:10Z",
-  "url": "https://www.strava.com/activities/21145806168",
+  "distance": "3.43",
+  "duration": 35,
+  "elevation": 84,
+  "date": "2026-12-03T23:00:36Z",
+  "url": "https://www.strava.com/activities/21220503685",
   "last_run_or_ride": {
     "kind": "run",
-    "name": "Bosque de Chapultepec",
+    "name": "GGP Moraga Steps",
     "type": "Run",
-    "distance": "6.23",
-    "elevation": 19,
-    "date": "2026-11-20T13:10:28Z",
-    "url": "https://www.strava.com/activities/21059003392"
+    "distance": "10.19",
+    "elevation": 171,
+    "date": "2026-12-01T19:00:00Z",
+    "url": "https://www.strava.com/activities/21217439743"
   },
-  "ytd_run_distance": "681.85",
+  "ytd_run_distance": "692.03",
   "ytd_ride_distance": "389.15"
 }
