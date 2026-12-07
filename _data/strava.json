@@ -1,20 +1,20 @@
 {
-  "name": "Errands",
-  "type": "Walk",
-  "distance": "3.43",
-  "duration": 35,
-  "elevation": 84,
-  "date": "2026-12-03T23:00:36Z",
-  "url": "https://www.strava.com/activities/21220503685",
+  "name": "GGP ride",
+  "type": "Ride",
+  "distance": "4.44",
+  "duration": 24,
+  "elevation": 18,
+  "date": "2026-12-06T23:36:04Z",
+  "url": "https://www.strava.com/activities/21255779549",
   "last_run_or_ride": {
-    "kind": "run",
-    "name": "GGP Moraga Steps",
-    "type": "Run",
-    "distance": "10.19",
-    "elevation": 171,
-    "date": "2026-12-01T19:00:00Z",
-    "url": "https://www.strava.com/activities/21217439743"
+    "kind": "ride",
+    "name": "GGP ride",
+    "type": "Ride",
+    "distance": "4.44",
+    "elevation": 18,
+    "date": "2026-12-06T23:36:04Z",
+    "url": "https://www.strava.com/activities/21255779549"
   },
   "ytd_run_distance": "692.03",
-  "ytd_ride_distance": "389.15"
+  "ytd_ride_distance": "393.59"
 }
