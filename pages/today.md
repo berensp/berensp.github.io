@@ -222,7 +222,8 @@ document.addEventListener('DOMContentLoaded', function() {
     birthdayContainer.innerHTML = birthday ? `<span class="muted small">🎈 ${birthday.bday}</span>` : '';
 
     const songContainer = document.getElementById('song-container');
-    const dailysong = siteData.daily_song.find(s => s.date === currentDate);
+    // A moveable-feast song (relative_songs.yml) wins over the fixed date (daily_song.yml)
+    const dailysong = findSongForDate(pacificTime, siteData.daily_song, siteData.relative_songs);
     if (dailysong) {
       const baseUrl = "https://music.youtube.com/watch?v=";
       songContainer.innerHTML = `<span class="muted small">📻 </span><a class="muted small" href="${baseUrl}${dailysong.songId}" target="_blank">${dailysong.track}</a>`;
