@@ -15,106 +15,70 @@
 
 # ─── Civic & personal ──────────────────────────────────────────────
 
-- id: "marathon_monday"
-  rule: "third-monday-april"
-  track: "Born to Run"
-  artist: "Bruce Springsteen"
-  songId: "Wu4_zVxmufY"  # was 03-28 in daily_song.yml
-
 - id: "mothers_day"
   rule: "second-sunday-may"
   track: "Loves Me Like a Rock"
   artist: "Paul Simon"
-  songId: ""  # TODO: YouTube Music id
-
-- id: "memorial_day"
-  rule: "last-monday-may"
-  track: ""
-  artist: ""
-  songId: ""
+  songId: "WEnmT5Q8bg4"
 
 - id: "running_day"
   rule: "first-wednesday-june"
-  track: ""
-  artist: ""
-  songId: ""
+  track: "Born to Run"
+  artist: "Bruce Springsteen"
+  songId: "Wu4_zVxmufY"
 
 - id: "fathers_day"
   rule: "third-sunday-june"
   track: "Still Fighting It"
   artist: "Ben Folds"
-  songId: "ot88VVqvx2Q"  # was 09-12 in daily_song.yml
+  songId: "ot88VVqvx2Q"
 
-- id: "labor_day"
-  rule: "first-monday-september"
-  track: ""
-  artist: ""
-  songId: ""
+- id: "philosophy_day"
+  rule: "third-thursday-november"
+  track: "Philosophy"
+  artist: "Ben Folds Five"
+  songId: "e4qpTKiRewI"
 
 - id: "thanksgiving_eve"
-  rule: "thanksgiving-1"  # Ike Reilly at First Ave, Minneapolis
+  rule: "thanksgiving-1"  # Ike Reilly at First Ave, Mpls
   track: "Wasted Friends"
   artist: "Ike Reilly"
-  songId: "d9Kj1kp8zKk"  # was 11-22 in daily_song.yml
+  songId: "d9Kj1kp8zKk"
 
 - id: "thanksgiving"
   rule: "fourth-thursday-november"
-  track: ""
-  artist: ""
-  songId: ""
+  track: "Blessings"
+  artist: "Hollow Coves"
+  songId: "5bH95lsXIf0"
 
 # ─── Liturgical ────────────────────────────────────────────────────
-
-- id: "shrove_tuesday"
-  rule: "easter-47"  # Mardi Gras
-  track: ""
-  artist: ""
-  songId: ""
-
-- id: "ash_wednesday"
-  rule: "easter-46"
-  track: ""
-  artist: ""
-  songId: ""
-
-- id: "palm_sunday"
-  rule: "easter-7"
-  track: ""
-  artist: ""
-  songId: ""
 
 - id: "good_friday"
   rule: "easter-2"
   track: "Miserere"
   artist: "Gregorio Allegri (The Choir of Westminster Abbey, Simon Preston)"
-  songId: ""  # TODO: YouTube Music id (Palestrina: Missa Papae Marcelli / Allegri: Miserere, 1986)
+  songId: "K9JImH2eW5A"
 
 - id: "easter"
   rule: "easter+0"
-  track: ""
-  artist: ""
-  songId: ""
+  track: "Jesus Christ Is Risen Today"
+  artist: "John Arnold"
+  songId: "ybykekAZi78"
 
-- id: "pentecost"
-  rule: "easter+49"
-  track: ""
-  artist: ""
-  songId: ""
+- id: "easter"
+  rule: "easter+7"
+  track: "Come Ye Faithful, Raise the Strain"
+  artist: "John of Damascus"
+  songId: "pbQ_5pzRllM"
 
 - id: "corpus_christi"
   rule: "easter+63"
   track: "Ave Verum Corpus, K. 618"
   artist: "Wolfgang Amadeus Mozart"
-  songId: "f9dHhzTFlVU"  # was 01-27 in daily_song.yml
+  songId: "f9dHhzTFlVU"
 
 - id: "advent_1"
   rule: "advent-1"
-  track: ""
-  artist: ""
-  songId: ""
-
-- id: "gaudete_sunday"
-  rule: "advent-3"
-  track: ""
-  artist: ""
-  songId: ""
+  track: "Veni, veni Emmanuel"
+  artist: "The King's Singers"
+  songId: "XrGMALwVZ7I"
