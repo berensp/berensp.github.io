@@ -53,6 +53,12 @@
 
 # ─── Liturgical ────────────────────────────────────────────────────
 
+- id: "maundy_thursday"
+  rule: "easter-3"
+  track: "The Servant Song"
+  artist: "Maranatha! Promise Band"
+  songId: "nVesi-4A52w"
+
 - id: "good_friday"
   rule: "easter-2"
   track: "Miserere"
