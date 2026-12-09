@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const prevUrl = dayLink(-1);
       const nextUrl = dayLink(1);
 
-      banner.innerHTML = `<span class="muted small">🕰️ Previewing <strong>${isoDate(dateOverride)}</strong> at <strong>${time}</strong> — ` +
+      banner.innerHTML = `<span class="muted small">🕰️ <strong>${isoDate(dateOverride)}</strong> · ` +
         `<a href="${prevUrl}" title="Previous day (← key)">← prev</a> · ` +
         `<a href="/today/">today</a> · ` +
         `<a href="${nextUrl}" title="Next day (→ key)">next →</a></span>`;
