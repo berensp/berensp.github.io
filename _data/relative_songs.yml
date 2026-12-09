@@ -62,8 +62,14 @@
 - id: "good_friday"
   rule: "easter-2"
   track: "Miserere"
-  artist: "Gregorio Allegri (The Choir of Westminster Abbey, Simon Preston)"
+  artist: "Gregorio Allegri"
   songId: "K9JImH2eW5A"
+
+- id: "easter"
+  rule: "easter-1"
+  track: "Laudate Dominum omnes gentes"
+  artist: "Wolfgang Amadeus Mozart"
+  songId: "_HJBipe4DoQ"
 
 - id: "easter"
   rule: "easter+0"
