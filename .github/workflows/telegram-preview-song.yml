@@ -1,119 +1,80 @@
-name: Preview Tomorrow's Song
+name: Preview Tomorrow on /today
 
 on:
   workflow_dispatch: # Triggered by cron-job.org (America/Los_Angeles, 8:30 PM)
 
 jobs:
-  preview-song:
+  preview-tomorrow:
     runs-on: ubuntu-latest
-    
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-      
-      - name: Install js-yaml
-        run: npm install js-yaml
-      
-      - name: Send preview to yourself
+
+      - name: Send tomorrow's /today link to yourself
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          cat > preview-song.cjs << 'SCRIPT'
+          cat > preview-tomorrow.cjs << 'SCRIPT'
           const https = require('https');
-          const fs = require('fs');
-          const yaml = require('js-yaml');
-          
+
           const botToken = process.env.TELEGRAM_BOT_TOKEN;
           const chatId = process.env.TELEGRAM_CHAT_ID;
-          
-          // Read and parse YAML file
-          const { findSongForDate } = require('./assets/js/date_calculator.js');
-          const dailySongs = yaml.load(fs.readFileSync('_data/daily_song.yml', 'utf8'));
-          // Moveable-feast songs win over the fixed date (see _data/relative_songs.yml)
-          const relativeSongs = yaml.load(fs.readFileSync('_data/relative_songs.yml', 'utf8'));
-          
-          // Get TOMORROW's date in PST
-          const now = new Date();
-          const pstOffset = 8 * 60 * 60 * 1000; // 8 hours in milliseconds
-          const pstNow = new Date(now.getTime() - pstOffset);
-          const tomorrow = new Date(pstNow);
-          tomorrow.setDate(tomorrow.getDate() + 1);
-          
-          const month = String(tomorrow.getMonth() + 1).padStart(2, '0');
-          const day = String(tomorrow.getDate()).padStart(2, '0');
-          const tomorrowDate = `${month}-${day}`;
-          
-          // Calculate tomorrow's day of year (PST-adjusted)
-          const startOfYear = new Date(tomorrow.getFullYear(), 0, 1);
-          const diff = tomorrow - startOfYear;
-          const oneDay = 1000 * 60 * 60 * 24;
-          const dayOfYear = Math.floor(diff / oneDay) + 1;
-          
-          console.log(`Looking for tomorrow's song with date: ${tomorrowDate} (day ${dayOfYear})`);
-          
-          // Find tomorrow's song
-          const tomorrowSong = findSongForDate(tomorrow, dailySongs, relativeSongs);
-          
-          if (!tomorrowSong) {
-            console.error(`No song found for ${tomorrowDate} (blank slot in daily_song.yml?)`);
-            process.exit(1);
-          }
-          
-          console.log(`Found song: ${tomorrowSong.track}`);
-          
-          // Build YouTube Music URL
-          const youtubeUrl = `https://music.youtube.com/watch?v=${tomorrowSong.songId}`;
-          
-          // Create preview message
-          const message = `🔍 PREVIEW for tomorrow:\n\n#${dayOfYear}: <a href="${youtubeUrl}"><b>"${tomorrowSong.track}"</b> by ${tomorrowSong.artist}</a>`;
-          
-          // Send to your personal chat
-          (async () => {
-            const postData = JSON.stringify({
-              chat_id: chatId,
-              text: message,
-              parse_mode: 'HTML',
-              disable_web_page_preview: false
-            });
-            
-            const options = {
-              hostname: 'api.telegram.org',
-              path: `/bot${botToken}/sendMessage`,
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Content-Length': postData.length
+
+          // Today's date in Pacific time (DST-aware), then add one day
+          const [y, m, d] = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'
+          }).format(new Date()).split('-').map(Number);
+          const tomorrow = new Date(Date.UTC(y, m - 1, d + 1));
+          const isoDate = tomorrow.toISOString().slice(0, 10);
+          const weekday = tomorrow.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+
+          // /today previews any day with ?date=; its songs and events already
+          // account for relative_songs.yml and relative_dates.yml
+          const url = `https://berens.co/today/?date=${isoDate}`;
+          const message = `🔍 Tomorrow: <a href="${url}">${weekday} ${isoDate}</a>`;
+
+          console.log(`Sending: ${message}`);
+
+          const postData = JSON.stringify({
+            chat_id: chatId,
+            text: message,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true
+          });
+
+          const req = https.request({
+            hostname: 'api.telegram.org',
+            path: `/bot${botToken}/sendMessage`,
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Content-Length': Buffer.byteLength(postData)
+            }
+          }, (res) => {
+            let data = '';
+            res.on('data', (chunk) => { data += chunk; });
+            res.on('end', () => {
+              const response = JSON.parse(data);
+              if (response.ok) {
+                console.log('✓ Preview sent');
+              } else {
+                console.error('✗ Failed to send preview:', response);
+                process.exit(1);
               }
-            };
-            
-            const req = https.request(options, (res) => {
-              let data = '';
-              res.on('data', (chunk) => { data += chunk; });
-              res.on('end', () => {
-                const response = JSON.parse(data);
-                if (response.ok) {
-                  console.log('✓ Preview sent');
-                } else {
-                  console.error('✗ Failed to send preview:', response);
-                  process.exit(1);
-                }
-              });
             });
-            
-            req.on('error', (error) => {
-              console.error('✗ Error:', error.message);
-              process.exit(1);
-            });
-            
-            req.write(postData);
-            req.end();
-          })();
+          });
+
+          req.on('error', (error) => {
+            console.error('✗ Error:', error.message);
+            process.exit(1);
+          });
+
+          req.write(postData);
+          req.end();
           SCRIPT
-          
-          node preview-song.cjs
+
+          node preview-tomorrow.cjs
