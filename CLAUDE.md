@@ -210,6 +210,7 @@ These YAML/JSON files drive dynamic content throughout the site:
 | `daily_song.yml`          | 366-day song catalog (~34KB)       |
 | `feast_days.yml`          | Catholic liturgical calendar       |
 | `relative_dates.yml`      | Relative date calculations         |
+| `relative_songs.yml`      | Songs for moveable days (Easter, Thanksgiving…); override `daily_song.yml` |
 | `rosary_mysteries.yml`    | Rosary cycle data                  |
 | `quotidie.yml`            | Daily content data                 |
 | `learning.yml`            | Learning topics                    |

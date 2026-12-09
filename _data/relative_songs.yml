@@ -1,0 +1,120 @@
+# _data/relative_songs.yml
+# Songs for moveable days: each entry needs a unique id, a rule (same syntax as
+# relative_dates.yml, e.g. "easter-2", "third-sunday-june", "thanksgiving-1"),
+# and track / artist / songId (YouTube Music video id) like daily_song.yml.
+#
+# Priority: an entry overrides daily_song.yml on the date its rule lands on.
+# If two entries land on the same date, the one LATER in the file wins, which
+# is why the liturgical section comes last: the Church outranks Hallmark
+# (e.g. Corpus Christi can fall on Father's Day; Pentecost on Mother's Day).
+#
+# Placeholders: an entry with a blank track or songId is ignored, and the
+# daily_song.yml song plays as usual. Fill in all three to switch it on.
+#
+# Used by /today and the Telegram + X song bots (via assets/js/date_calculator.js).
+
+# ─── Civic & personal ──────────────────────────────────────────────
+
+- id: "marathon_monday"
+  rule: "third-monday-april"
+  track: "Born to Run"
+  artist: "Bruce Springsteen"
+  songId: "Wu4_zVxmufY"  # was 03-28 in daily_song.yml
+
+- id: "mothers_day"
+  rule: "second-sunday-may"
+  track: "Loves Me Like a Rock"
+  artist: "Paul Simon"
+  songId: ""  # TODO: YouTube Music id
+
+- id: "memorial_day"
+  rule: "last-monday-may"
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "running_day"
+  rule: "first-wednesday-june"
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "fathers_day"
+  rule: "third-sunday-june"
+  track: "Still Fighting It"
+  artist: "Ben Folds"
+  songId: "ot88VVqvx2Q"  # was 09-12 in daily_song.yml
+
+- id: "labor_day"
+  rule: "first-monday-september"
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "thanksgiving_eve"
+  rule: "thanksgiving-1"  # Ike Reilly at First Ave, Minneapolis
+  track: "Wasted Friends"
+  artist: "Ike Reilly"
+  songId: "d9Kj1kp8zKk"  # was 11-22 in daily_song.yml
+
+- id: "thanksgiving"
+  rule: "fourth-thursday-november"
+  track: ""
+  artist: ""
+  songId: ""
+
+# ─── Liturgical ────────────────────────────────────────────────────
+
+- id: "shrove_tuesday"
+  rule: "easter-47"  # Mardi Gras
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "ash_wednesday"
+  rule: "easter-46"
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "palm_sunday"
+  rule: "easter-7"
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "good_friday"
+  rule: "easter-2"
+  track: "Miserere"
+  artist: "Gregorio Allegri (The Choir of Westminster Abbey, Simon Preston)"
+  songId: ""  # TODO: YouTube Music id (Palestrina: Missa Papae Marcelli / Allegri: Miserere, 1986)
+
+- id: "easter"
+  rule: "easter+0"
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "pentecost"
+  rule: "easter+49"
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "corpus_christi"
+  rule: "easter+63"
+  track: "Ave Verum Corpus, K. 618"
+  artist: "Wolfgang Amadeus Mozart"
+  songId: "f9dHhzTFlVU"  # was 01-27 in daily_song.yml
+
+- id: "advent_1"
+  rule: "advent-1"
+  track: ""
+  artist: ""
+  songId: ""
+
+- id: "gaudete_sunday"
+  rule: "advent-3"
+  track: ""
+  artist: ""
+  songId: ""

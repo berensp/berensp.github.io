@@ -39,7 +39,10 @@ jobs:
           });
 
           // Read and parse YAML
+          const { findSongForDate } = require('./assets/js/date_calculator.js');
           const dailySongs = yaml.load(fs.readFileSync('_data/daily_song.yml', 'utf8'));
+          // Moveable-feast songs win over the fixed date (see _data/relative_songs.yml)
+          const relativeSongs = yaml.load(fs.readFileSync('_data/relative_songs.yml', 'utf8'));
 
           // Get today's date in MM-DD format
           const today = new Date();
@@ -53,10 +56,10 @@ jobs:
 
           console.log(`Looking for song with date: ${todayDate}`);
 
-          const todaySong = dailySongs.find(song => song.date === todayDate);
+          const todaySong = findSongForDate(today, dailySongs, relativeSongs);
 
           if (!todaySong) {
-            console.error(`No song found for ${todayDate}`);
+            console.error(`No song found for ${todayDate} (blank slot in daily_song.yml?)`);
             process.exit(1);
           }
 

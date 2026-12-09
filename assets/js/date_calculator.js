@@ -213,11 +213,11 @@ function calculateDateFromRule(rule, year) {
     return calculateElectionDay(year);
   }
 
-  // Thanksgiving-relative dates (special case)
-  const thanksgivingMatch = rule.match(/^thanksgiving\+(\d+)$/);
+  // Thanksgiving-relative dates (special case), e.g. "thanksgiving+4" or "thanksgiving-1"
+  const thanksgivingMatch = rule.match(/^thanksgiving([+-])(\d+)$/);
   if (thanksgivingMatch) {
-    const daysAfter = parseInt(thanksgivingMatch[1]);
-    return calculateThanksgivingRelative(year, daysAfter);
+    const days = parseInt(thanksgivingMatch[2]);
+    return calculateThanksgivingRelative(year, thanksgivingMatch[1] === '-' ? -days : days);
   }
 
   // Advent Sundays (special case)
@@ -331,4 +331,52 @@ function formatDateMMDD(date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${month}-${day}`;
+}
+
+/**
+ * A song entry is usable only once it has a track and a songId; blank
+ * placeholders in either data file are skipped.
+ * @param {Object} song - An entry from daily_song.yml or relative_songs.yml
+ * @return {boolean}
+ */
+function isPlayableSong(song) {
+  return !!(song && song.track && song.songId);
+}
+
+/**
+ * Find the song of the day. A filled-in relative_songs.yml entry whose rule
+ * lands on this date wins over daily_song.yml; if several do, the one later
+ * in the file wins (same as relative_dates.yml).
+ * @param {Date} date - The day to look up (its local month/day/year are used)
+ * @param {Array} dailySongs - Entries from _data/daily_song.yml
+ * @param {Array} relativeSongs - Entries from _data/relative_songs.yml
+ * @return {Object|null} The song, or null if the day has none
+ */
+function findSongForDate(date, dailySongs, relativeSongs) {
+  const dateKey = formatDateMMDD(date);
+  let relativeSong = null;
+
+  (relativeSongs || []).forEach(item => {
+    if (!item.rule || !isPlayableSong(item)) return;
+    const ruleDate = calculateDateFromRule(item.rule, date.getFullYear());
+    if (ruleDate && formatDateMMDD(ruleDate) === dateKey) {
+      relativeSong = item;
+    }
+  });
+
+  if (relativeSong) return relativeSong;
+
+  const fixedSong = (dailySongs || []).find(s => s.date === dateKey);
+  return isPlayableSong(fixedSong) ? fixedSong : null;
+}
+
+// Let the GitHub Actions song bots (Node) reuse these; browsers ignore this.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    calculateEaster,
+    calculateDateFromRule,
+    formatDateMMDD,
+    isPlayableSong,
+    findSongForDate
+  };
 }
