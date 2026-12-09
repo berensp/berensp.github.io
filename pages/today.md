@@ -237,11 +237,31 @@ document.addEventListener('DOMContentLoaded', function() {
     const requested = new URLSearchParams(window.location.search).get('date');
 
     if (dateOverride) {
-      const shown = dateOverride.toLocaleString('en-US', {
-        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-        hour: 'numeric', minute: '2-digit'
+      const pad = n => String(n).padStart(2, '0');
+      const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const time = `${pad(dateOverride.getHours())}:${pad(dateOverride.getMinutes())}`;
+
+      // Prev/next keep an explicit ?time=, so you can step through days at one hour
+      const keepTime = new URLSearchParams(window.location.search).has('time');
+      const dayLink = offset => {
+        const d = new Date(dateOverride.getFullYear(), dateOverride.getMonth(), dateOverride.getDate() + offset);
+        return `/today/?date=${isoDate(d)}` + (keepTime ? `&time=${time}` : '');
+      };
+      const prevUrl = dayLink(-1);
+      const nextUrl = dayLink(1);
+
+      banner.innerHTML = `<span class="muted small">🕰️ Previewing <strong>${isoDate(dateOverride)}</strong> at <strong>${time}</strong> — ` +
+        `<a href="${prevUrl}" title="Previous day (← key)">← prev</a> · ` +
+        `<a href="/today/">today</a> · ` +
+        `<a href="${nextUrl}" title="Next day (→ key)">next →</a></span>`;
+
+      // Arrow keys step through days too, unless you're typing in a field
+      document.addEventListener('keydown', e => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (e.key === 'ArrowLeft') window.location.href = prevUrl;
+        if (e.key === 'ArrowRight') window.location.href = nextUrl;
       });
-      banner.innerHTML = `<span class="muted small">🕰️ Previewing <strong>${shown}</strong> — <a href="/today/">back to today</a></span>`;
     } else if (requested) {
       banner.innerHTML = '<span class="muted small">🕰️ Ignoring that <code>date</code> — expected <code>?date=YYYY-MM-DD</code>, optionally with <code>&amp;time=HH:MM</code>.</span>';
     } else {

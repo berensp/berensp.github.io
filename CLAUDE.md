@@ -237,7 +237,7 @@ These YAML/JSON files drive dynamic content throughout the site:
 | `update-strava.yml`          | Daily 7AM UTC, manual       | Sync latest Strava activity to `_data/strava.json` |
 | `update-swarm.yml`           | Scheduled, manual           | Sync Swarm check-in to `_data/swarm.json`  |
 | `telegram-daily-song.yml`    | Scheduled                   | Send daily song via Telegram bot           |
-| `telegram-preview-song.yml`  | Manual                      | Preview Telegram song message              |
+| `telegram-preview-song.yml`  | Nightly 8:30 PM PT (cron-job.org) | Telegram you a link to tomorrow on `/today/?date=` |
 | `telegram-subscriptions.yml` | Scheduled                   | Manage Telegram song subscriber list       |
 | `telegram-blog-subscriptions.yml` | Daily, manual          | Manage Telegram blog subscriber list       |
 | `telegram-new-post.yml`      | New post pushed to master, manual | Announce new blog posts to Telegram blog subscribers |
