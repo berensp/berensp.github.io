@@ -1,20 +1,20 @@
 {
-  "name": "GGP Moraga Steps",
-  "type": "Run",
-  "distance": "10.21",
-  "duration": 55,
-  "elevation": 211,
-  "date": "2026-12-09T23:01:01Z",
-  "url": "https://www.strava.com/activities/21291924862",
+  "name": "To the butcher",
+  "type": "Ride",
+  "distance": "2.67",
+  "duration": 10,
+  "elevation": 44,
+  "date": "2026-12-12T22:24:05Z",
+  "url": "https://www.strava.com/activities/21324946297",
   "last_run_or_ride": {
-    "kind": "run",
-    "name": "GGP Moraga Steps",
-    "type": "Run",
-    "distance": "10.21",
-    "elevation": 211,
-    "date": "2026-12-09T23:01:01Z",
-    "url": "https://www.strava.com/activities/21291924862"
+    "kind": "ride",
+    "name": "To the butcher",
+    "type": "Ride",
+    "distance": "2.67",
+    "elevation": 44,
+    "date": "2026-12-12T22:24:05Z",
+    "url": "https://www.strava.com/activities/21324946297"
   },
   "ytd_run_distance": "702.24",
-  "ytd_ride_distance": "393.59"
+  "ytd_ride_distance": "396.26"
 }
