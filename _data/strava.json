@@ -1,11 +1,11 @@
 {
-  "name": "To the butcher",
-  "type": "Ride",
-  "distance": "2.67",
-  "duration": 10,
-  "elevation": 44,
-  "date": "2026-12-12T22:24:05Z",
-  "url": "https://www.strava.com/activities/21324946297",
+  "name": "Twilight stroll",
+  "type": "Walk",
+  "distance": "0.72",
+  "duration": 13,
+  "elevation": 24,
+  "date": "2026-12-14T01:06:12Z",
+  "url": "https://www.strava.com/activities/21337840655",
   "last_run_or_ride": {
     "kind": "ride",
     "name": "To the butcher",
