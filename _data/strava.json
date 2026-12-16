@@ -1,20 +1,20 @@
 {
-  "name": "Twilight stroll",
-  "type": "Walk",
-  "distance": "0.72",
-  "duration": 13,
-  "elevation": 24,
-  "date": "2026-12-14T01:06:12Z",
-  "url": "https://www.strava.com/activities/21337840655",
+  "name": "GGP Moraga Steps",
+  "type": "Run",
+  "distance": "10.25",
+  "duration": 54,
+  "elevation": 211,
+  "date": "2026-12-15T21:56:35Z",
+  "url": "https://www.strava.com/activities/21361942970",
   "last_run_or_ride": {
-    "kind": "ride",
-    "name": "To the butcher",
-    "type": "Ride",
-    "distance": "2.67",
-    "elevation": 44,
-    "date": "2026-12-12T22:24:05Z",
-    "url": "https://www.strava.com/activities/21324946297"
+    "kind": "run",
+    "name": "GGP Moraga Steps",
+    "type": "Run",
+    "distance": "10.25",
+    "elevation": 211,
+    "date": "2026-12-15T21:56:35Z",
+    "url": "https://www.strava.com/activities/21361942970"
   },
-  "ytd_run_distance": "702.24",
+  "ytd_run_distance": "712.49",
   "ytd_ride_distance": "396.26"
 }
