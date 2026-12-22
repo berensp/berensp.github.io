@@ -1,7 +1,7 @@
 # _data/seasons.yml
 # Equinoxes and solstices, as Pacific-time dates.
 # Source: US Naval Observatory, https://aa.usno.navy.mil/api/seasons?year=YYYY
-# Shown on /today/ alongside that day's event. Add years past 2040 as needed.
+# On /today/ this replaces the day's event, except relative dates. Add years past 2040 as needed.
 
 - date: "2026-03-20"
   event: "Spring equinox"
