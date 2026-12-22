@@ -211,14 +211,14 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Prioritize relative events over fixed events
     // An equinox or solstice (seasons.yml) is the day's only event, except
-    // that a religious relative date is kept and shown before it
+    // that every relative date on that day is kept and shown before it
     const isoDate = `${currentYear}-${currentDate}`;
     const season = (siteData.seasons || []).find(s => s.date === isoDate);
     let eventToShow = relativeEvent || (fixedEvent ? fixedEvent.event : '');
     if (season) {
-      const holyDays = siteData.relative_dates.filter(item => item.religious &&
+      const movable = siteData.relative_dates.filter(item =>
         formatDateMMDD(calculateDateFromRule(item.rule, currentYear)) === currentDate);
-      eventToShow = [...holyDays.map(item => item.event), season.event].join(' · ');
+      eventToShow = [...movable.map(item => item.event), season.event].join(' · ');
     }
     eventContainer.innerHTML = eventToShow ? `<span class="muted small">📆 ${eventToShow}</span>` : '';
 

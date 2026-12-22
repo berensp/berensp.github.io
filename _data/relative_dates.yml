@@ -1,6 +1,5 @@
 # _data/relative_dates.yml
 # Format: each entry needs a unique id, a rule for calculation, and an event description
-# religious: true entries stay on an equinox or solstice (seasons.yml); other events give way to it
 # Priority: These entries will override any daily_events.yml entries for the same date; in case of a conflict the date later in the file takes precedence
 
 # January
@@ -80,7 +79,6 @@
   event: "Columbus Day"
 
 - id: "world_mission_sunday"
-  religious: true
   rule: "second-to-last-sunday-october"
   event: "World Mission Sunday"
 
@@ -103,7 +101,6 @@
   event: "Black Friday"
 
 - id: "christ_the_king"
-  religious: true
   rule: "christ-the-king"  # Sunday before the First Sunday of Advent
   event: "Christ the King"
 
@@ -120,174 +117,141 @@
 # Advent Sundays
 
 - id: "advent_1"
-  religious: true
   rule: "advent-1"
   event: 'First Sunday of Advent'
 
 - id: "advent_2"
-  religious: true
   rule: "advent-2"
   event: 'Second Sunday of Advent'
 
 - id: "advent_3"
-  religious: true
   rule: "advent-3"
   event: 'Gaudete Sunday'
 
 - id: "advent_4"
-  religious: true
   rule: "advent-4"
   event: 'Fourth Sunday of Advent'
 
 # Christmastide
 
 - id: "holy_family"
-  religious: true
   rule: "holy-family"
   event: "Feast of the Holy Family"
 
 - id: "epiphany_observed"
-  religious: true
   rule: "epiphany"
   event: "Epiphany of the Lord (observed)"
 
 - id: "baptism_lord"
-  religious: true
   rule: "baptism-of-lord"
   event: "Baptism of the Lord"
 
 # Pre-Easter season
 
 - id: "exodus_ninety"
-  religious: true
   rule: "easter-90"  # 90 days before Easter
   event: "Exodus 90 begins"
 
 - id: "septuagesima_sunday"
-  religious: true
   rule: "easter-63"  # 9 weeks before Easter
   event: "Septuagesima Sunday"
 
 - id: "sexagesima_sunday"
-  religious: true
   rule: "easter-56"  # 8 weeks before Easter
   event: "Sexagesima Sunday"
 
 - id: "quinquagesima_sunday"
-  religious: true
   rule: "easter-49" # 7 weeks before Easter
   event: "Quinquagesima Sunday"
 
 - id: "shrove_tuesday"
-  religious: true
   rule: "easter-47"  # Day before Ash Wednesday
   event: "Shrove Tuesday / Mardi Gras"
 
 - id: "ash_wednesday"
-  religious: true
   rule: "easter-46"  # 46 days before Easter (not 40!)
   event: "Ash Wednesday"
 
 - id: "lent_1"
-  religious: true
   rule: "easter-42"  # 4 days after Ash Wednesday
   event: "Invocabit Sunday"
 
 - id: "lent_2"
-  religious: true
   rule: "easter-35"
   event: "Reminiscere Sunday"
 
 - id: "lent_3"
-  religious: true
   rule: "easter-28"
   event: "Third Sunday of Lent"
 
 - id: "lent_4"
-  religious: true
   rule: "easter-21"
   event: "Laetare Sunday"
 
 - id: "lent_5"
-  religious: true
   rule: "easter-14"
   event: "Passion Sunday"
 
 - id: "palm_sunday"
-  religious: true
   rule: "easter-7"  # 7 days before Easter
   event: "Palm Sunday"
 
 # Easter (Holy Week)
 
 - id: "spy_wednesday"
-  religious: true
   rule: "easter-4"  # 3 days before Easter
   event: "Spy Wednesday"
 
 - id: "maundy_thursday"
-  religious: true
   rule: "easter-3"  # 3 days before Easter
   event: "Maundy Thursday"
 
 - id: "good_friday"
-  religious: true
   rule: "easter-2"  # 2 days before Easter
   event: "Good Friday"
 
 - id: "holy_saturday"
-  religious: true
   rule: "easter-1"  # 1 day before Easter
   event: "Holy Saturday / Easter Vigil"
 
 - id: "easter"
-  religious: true
   rule: "easter+0"  # Easter Sunday itself
   event: "Easter Sunday"
 
 # Post-Easter season
 
 - id: "divine_mercy_sunday"
-  religious: true
   rule: "easter+7"  # 1 week after Easter
   event: '<a href="/prayers/divine-mercy-chaplet/">Divine Mercy Sunday</a>'
 
 - id: "good_shepherd"
-  religious: true
   rule: "easter+21"  # 3 weeks after Easter (3rd Sunday of Easter)
   event: "Good Shepherd Sunday"
 
 - id: "ascension_thursday"
-  religious: true
   rule: "easter+39"  # 40th day of Easter (39 days after)
   event: "Ascension Thursday"
 
 - id: "pentecost"
-  religious: true
   rule: "easter+49"  # 50th day of Easter (49 days after)
   event: "Pentecost Sunday"
 
 - id: "whit_monday"
-  religious: true
   rule: "easter+50"  # 50 days post Easter (first day of Ordinary Time)
   event: "Whit Monday / Mary, Mother of the Church"
 
 - id: "trinity_sunday"
-  religious: true
   rule: "easter+56"  # Sunday after Pentecost
   event: "Trinity Sunday"
 
 - id: "corpus_christi"
-  religious: true
   rule: "easter+63"  # used to be Thursday after Trinity Sunday but moved to Sunday
   event: '<a href="/prayers/litany-blessed-host/">Corpus Christi</a>'
 
 - id: "sacred_heart"
-  religious: true
   rule: "easter+68"  # Friday after the second Sunday after Pentecost
   event: '<a href="/prayers/litany-sacred-heart/">Solemnity of Most Sacred Heart of Jesus</a>'
 
 - id: "immaculate_heart"
-  religious: true
   rule: "easter+69"  # Saturday after the Solemnity of the Most Holy Body and Blood of Christ (Corpus Christi)
   event: 'Memorial of the Immaculate Heart of the Blessed Virgin Mary'
