@@ -94,3 +94,15 @@
   track: "Veni, veni Emmanuel"
   artist: "The King's Singers"
   songId: "XrGMALwVZ7I"
+
+- id: "advent_3"
+  rule: "advent-3"
+  track: "Es ist ein Ros Entsprungen"
+  artist: "Chanticleer & Michael Praetorius"
+  songId: "jaNk7CPn_8c"
+
+- id: "advent_4"
+  rule: "advent-4"
+  track: "Canite tuba in Sion"
+  artist: "Chanticleer"
+  songId: "7rRgQI-MJlY"
