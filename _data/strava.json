@@ -1,20 +1,20 @@
 {
-  "name": "GGP ride",
-  "type": "Ride",
-  "distance": "4.44",
-  "duration": 24,
-  "elevation": 18,
-  "date": "2026-12-06T23:36:04Z",
-  "url": "https://www.strava.com/activities/21255779549",
+  "name": "GGP Moraga Steps",
+  "type": "Run",
+  "distance": "10.25",
+  "duration": 54,
+  "elevation": 211,
+  "date": "2026-12-15T21:56:35Z",
+  "url": "https://www.strava.com/activities/21361942970",
   "last_run_or_ride": {
-    "kind": "ride",
-    "name": "GGP ride",
-    "type": "Ride",
-    "distance": "4.44",
-    "elevation": 18,
-    "date": "2026-12-06T23:36:04Z",
-    "url": "https://www.strava.com/activities/21255779549"
+    "kind": "run",
+    "name": "GGP Moraga Steps",
+    "type": "Run",
+    "distance": "10.25",
+    "elevation": 211,
+    "date": "2026-12-15T21:56:35Z",
+    "url": "https://www.strava.com/activities/21361942970"
   },
-  "ytd_run_distance": "692.03",
-  "ytd_ride_distance": "393.59"
+  "ytd_run_distance": "712.49",
+  "ytd_ride_distance": "396.26"
 }
