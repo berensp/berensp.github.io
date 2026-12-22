@@ -210,7 +210,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const fixedEvent = siteData.daily_events.find(e => e.date === currentDate);
     
     // Prioritize relative events over fixed events
-    const eventToShow = relativeEvent || (fixedEvent ? fixedEvent.event : '');
+    const dayEvent = relativeEvent || (fixedEvent ? fixedEvent.event : '');
+
+    // Equinoxes and solstices (seasons.yml) are shown alongside, not instead
+    const isoDate = `${currentYear}-${currentDate}`;
+    const season = (siteData.seasons || []).find(s => s.date === isoDate);
+    const eventToShow = [dayEvent, season?.event].filter(Boolean).join(' · ');
     eventContainer.innerHTML = eventToShow ? `<span class="muted small">📆 ${eventToShow}</span>` : '';
 
     const feastContainer = document.getElementById('feast-container');
