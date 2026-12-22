@@ -210,12 +210,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const fixedEvent = siteData.daily_events.find(e => e.date === currentDate);
     
     // Prioritize relative events over fixed events
-    const dayEvent = relativeEvent || (fixedEvent ? fixedEvent.event : '');
-
-    // Equinoxes and solstices (seasons.yml) are shown alongside, not instead
+    // An equinox or solstice (seasons.yml) is the day's only event, except
+    // that a religious relative date is kept and shown before it
     const isoDate = `${currentYear}-${currentDate}`;
     const season = (siteData.seasons || []).find(s => s.date === isoDate);
-    const eventToShow = [dayEvent, season?.event].filter(Boolean).join(' · ');
+    let eventToShow = relativeEvent || (fixedEvent ? fixedEvent.event : '');
+    if (season) {
+      const holyDays = siteData.relative_dates.filter(item => item.religious &&
+        formatDateMMDD(calculateDateFromRule(item.rule, currentYear)) === currentDate);
+      eventToShow = [...holyDays.map(item => item.event), season.event].join(' · ');
+    }
     eventContainer.innerHTML = eventToShow ? `<span class="muted small">📆 ${eventToShow}</span>` : '';
 
     const feastContainer = document.getElementById('feast-container');
