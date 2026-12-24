@@ -1,20 +1,20 @@
 {
-  "name": "Golden Gate Heights",
-  "type": "Walk",
-  "distance": "2.51",
-  "duration": 38,
-  "elevation": 68,
-  "date": "2026-12-21T21:48:00Z",
-  "url": "https://www.strava.com/activities/21425468393",
+  "name": "GGP Moraga Steps",
+  "type": "Run",
+  "distance": "9.52",
+  "duration": 48,
+  "elevation": 177,
+  "date": "2026-12-23T23:09:08Z",
+  "url": "https://www.strava.com/activities/21449138788",
   "last_run_or_ride": {
     "kind": "run",
     "name": "GGP Moraga Steps",
     "type": "Run",
-    "distance": "10.25",
-    "elevation": 211,
-    "date": "2026-12-15T21:56:35Z",
-    "url": "https://www.strava.com/activities/21361942970"
+    "distance": "9.52",
+    "elevation": 177,
+    "date": "2026-12-23T23:09:08Z",
+    "url": "https://www.strava.com/activities/21449138788"
   },
-  "ytd_run_distance": "712.49",
+  "ytd_run_distance": "722.01",
   "ytd_ride_distance": "396.26"
 }
