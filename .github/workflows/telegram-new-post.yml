@@ -133,8 +133,41 @@ jobs:
             if (fm.description) {
               message += ` – ${escapeHtml(fm.description)}`;
               }
-            return message;
+            const image = `${siteUrl}/assets/og/${fm.ogimage || 'berens_co_card.png'}`;
+            return { message, url, image };
             }
+
+          // GitHub Pages deploys alongside this job. Telegram builds the link
+          // preview when the message is sent, so wait until the post is live.
+          function fetchPage(url) {
+            return new Promise((resolve) => {
+              const req = https.get(url, (res) => {
+                let body = '';
+                res.setEncoding('utf8');
+                res.on('data', (chunk) => { body += chunk; });
+                res.on('end', () => resolve({ status: res.statusCode, body }));
+                res.on('error', () => resolve({ status: 0, body: '' }));
+              });
+              req.setTimeout(10000, () => req.destroy());
+              req.on('error', () => resolve({ status: 0, body: '' }));
+            });
+          }
+
+          async function waitUntilLive(url, image) {
+            const attempts = 30;
+            for (let i = 1; i <= attempts; i++) {
+              // Query string keeps a pre-deploy 404 from being cached for the real URL
+              const { status, body } = await fetchPage(`${url}?deploy-check=${Date.now()}`);
+              if (status === 200 && body.includes(`content="${image}"`)) {
+                console.log(`Live: ${url}`);
+                return;
+              }
+              console.log(`Waiting for ${url} (attempt ${i}/${attempts}, status ${status})`);
+              if (i < attempts) await new Promise(r => setTimeout(r, 10000));
+            }
+            // A missing preview is better than a missing announcement
+            console.log(`::warning::${url} not confirmed live; sending anyway`);
+          }
 
           function sendMessage(chatId, text, label) {
             return new Promise((resolve) => {
@@ -185,8 +218,10 @@ jobs:
 
           (async () => {
             for (const postPath of postPaths) {
-              const message = buildMessage(postPath);
-              if (!message) continue;
+              const post = buildMessage(postPath);
+              if (!post) continue;
+              const { message, url, image } = post;
+              await waitUntilLive(url, image);
 
               console.log(`Announcing ${postPath} to ${subscribers.users.length} subscriber(s)`);
               await Promise.all(subscribers.users.map(user =>
