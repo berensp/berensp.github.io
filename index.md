@@ -3,7 +3,7 @@ layout: home
 ---
 <script src="/assets/js/avatar-rotator.js"></script>
 
-<a href="/prayers/"><img id="rotating-avatar" alt="PMB avatar" style="width: 160px; height: auto;"></a>
+<a href="/today/"><img id="rotating-avatar" alt="PMB avatar" style="width: 160px; height: auto;"></a>
 
 Telling product stories by day and bedtime stories by night.
 
