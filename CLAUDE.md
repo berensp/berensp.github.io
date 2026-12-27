@@ -235,8 +235,8 @@ These YAML/JSON files drive dynamic content throughout the site:
 | Workflow                     | Trigger                     | Purpose                                   |
 |------------------------------|-----------------------------|-------------------------------------------|
 | `jekyll.yml`                 | Push to master, PRs         | Build site with `jekyll build --trace`     |
-| `update-strava.yml`          | Daily 7AM UTC, manual       | Sync latest Strava activity to `_data/strava.json` |
-| `update-swarm.yml`           | Scheduled, manual           | Sync Swarm check-in to `_data/swarm.json`  |
+| `update-strava.yml`          | Daily 1AM PT (cron-job.org), manual | Sync latest Strava activity to `_data/strava.json` |
+| `update-swarm.yml`           | Daily midnight PT (cron-job.org), manual | Sync Swarm check-in to `_data/swarm.json`  |
 | `telegram-daily-song.yml`    | Scheduled                   | Send daily song via Telegram bot           |
 | `telegram-preview-song.yml`  | Nightly 8:30 PM PT (cron-job.org) | Telegram you a link to tomorrow on `/today/?date=` |
 | `telegram-subscriptions.yml` | Scheduled                   | Manage Telegram song subscriber list       |
