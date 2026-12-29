@@ -1,6 +1,6 @@
 ---
 layout: recipe
-title: Instant Pot Butter Chicken
+title: Butter Chicken
 preptime: 10
 cooktime: 26
 yield: 6 servings
