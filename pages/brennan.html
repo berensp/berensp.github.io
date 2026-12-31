@@ -10,6 +10,9 @@ noindex: true
   #directory-app input[type=checkbox]{width:1.2em;height:1.2em;vertical-align:middle;margin-right:.5em;accent-color:var(--link-color)}
   #directory-app button{font:inherit;width:100%;padding:.7em;margin-top:.8em;border:1px solid var(--link-color);border-radius:4px;background:var(--link-color);color:var(--bg-color);cursor:pointer}
   #directory-app button.plain{background:transparent;color:var(--link-color)}
+  .person .row{display:flex;gap:.6em;margin-top:.35em;white-space:pre-line}
+  .person .row svg{flex:none;width:1.1em;height:1.1em;margin-top:.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+  .person strong+.row{margin-top:.5em}
   #directory-app button:disabled{opacity:.6;cursor:wait}
   #directory-app button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-shadow)}
   .person{border-top:1px solid var(--border-color);padding:.8em .5em;overflow-wrap:anywhere}
@@ -68,7 +71,7 @@ const badLink = location.hash.includes("error_code=");
 if (badLink) history.replaceState(null, "", location.pathname);
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const FIELDS = [["first_name","First name"],["last_name","Last name"],["birthday","Birthday (YYYY-MM-DD)"],["phone","Phone (outside the US, start with +)"],["street","Street address"],["city","City"],
+const FIELDS = [["first_name","First name"],["last_name","Last name"],["birthday","Birthday (YYYY-MM-DD)"],["phone","Phone (outside the US, start with +)"],["street","Street address"],["unit","Apt / unit (if any)"],["city","City"],
   ["state","State or province"],["postal_code","ZIP or postal code"],["country","Country"]];
 const $ = id => document.getElementById(id);
 let people = [], me = null, editing = null, isAdmin = false, myEmail = "", loadedFor = null;
@@ -97,7 +100,33 @@ const when = p => p.last_confirmed
   : "Never confirmed";
 const isStale = p => !p.last_confirmed || Date.now() - new Date(p.last_confirmed) > 365 * 864e5;
 const fullName = p => [p.first_name, p.last_name].filter(Boolean).join(" ");
-const address = p => [p.street, p.city, [p.state, p.postal_code].filter(Boolean).join(" "), p.country].filter(Boolean).join(", ");
+const address = p => [p.street, p.unit, p.city, [p.state, p.postal_code].filter(Boolean).join(" "), p.country].filter(Boolean).join(", ");
+
+// Small line icons that take the theme's text colour.
+const ICONS = {
+  mail: ["Email", "M3 5h18v14H3zM3 6l9 7 9-7"],
+  phone: ["Phone", "M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z"],
+  cake: ["Birthday", "M4 21h16M5 21v-8h14v8M5 16c2 2 3 0 4.500 0s3 2 5 0 3 1 4.500 0M12 13V9M12 3c2 2 2 4 0 4s-2-2 0-4z"],
+  home: ["Address", "M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"]
+};
+function row(icon, lines, href) {
+  const d = document.createElement("div"); d.className = "row";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", ICONS[icon][0]);
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", ICONS[icon][1]); svg.append(path);
+  const text = document.createElement(href ? "a" : "span");
+  if (href) text.href = href;
+  text.textContent = lines.join("\n");
+  d.append(svg, text);
+  return d;
+}
+// The "unit" column is optional until it has been added to the database.
+const hasUnit = () => people.some(p => "unit" in p);
+function addressLines(p) {
+  const region = [p.state, p.postal_code].filter(Boolean).join(" ");
+  return [[p.street, p.unit].filter(Boolean).join(", "), [p.city, region].filter(Boolean).join(", "), p.country].filter(Boolean);
+}
 
 function fill(p) {
   editing = p;
@@ -120,10 +149,14 @@ function render() {
     .map(p => {
       const d = document.createElement("div");
       d.className = "person" + (isStale(p) ? " stale" : "");
-      const lines = [fullName(p) + (p.opted_in ? "" : " (not listed)"), p.email, pretty(p.phone), p.birthday && "Birthday " + p.birthday, address(p), when(p)];
-      lines.filter(Boolean).forEach((t, n) => {
-        const e = document.createElement(n ? "div" : "strong"); e.textContent = t; d.append(e);
-      });
+      const name = document.createElement("strong"); name.textContent = fullName(p) + (p.opted_in ? "" : " (not listed)");
+      d.append(name);
+      if (p.email) d.append(row("mail", [p.email], "mailto:" + p.email));
+      if (p.phone) d.append(row("phone", [pretty(p.phone)], "tel:" + p.phone));
+      if (p.birthday) d.append(row("cake", [p.birthday]));
+      if (addressLines(p).length) d.append(row("home", addressLines(p)));
+      const confirmed = document.createElement("div"); confirmed.className = "muted small"; confirmed.textContent = when(p);
+      d.append(confirmed);
       if (isAdmin) {
         const b = document.createElement("button"); b.type = "button"; b.className = "plain"; b.textContent = "Edit";
         b.onclick = () => { say(""); fill(p); $("edit").scrollIntoView(); };
@@ -143,6 +176,7 @@ async function load() {
   me = people.find(p => p.email === myEmail) || null;
   if (!me && !isAdmin) return say("This email isn't on the family list. Ask the person who invited you.");
   const current = (editing && people.find(p => p.id === editing.id)) || me;
+  for (const el of [$("unit"), document.querySelector('label[for="unit"]')]) el.hidden = !hasUnit();
   if (current) fill(current);
   $("directory").hidden = false;
   render();
@@ -200,6 +234,7 @@ $("edit").onsubmit = e => {
   e.preventDefault();
   const changes = { opted_in: $("opted_in").checked };
   for (const [key] of FIELDS) changes[key] = $(key).value.trim() || null;
+  if (!hasUnit()) delete changes.unit;
   changes.phone = toE164($("phone").value);
   if (changes.phone === false) return say("Please check the phone number. Outside the US, start with + and the country code.");
   if (editing.email !== myEmail && $("confirmed").checked) changes.last_confirmed = new Date().toISOString();
@@ -222,7 +257,7 @@ function download(name, type, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $("csv").onclick = () => {
-  const cols = ["first_name","last_name","email","birthday","phone","street","city","state","postal_code","country","last_confirmed"];
+  const cols = ["first_name","last_name","email","birthday","phone","street","unit","city","state","postal_code","country","last_confirmed"];
   // The leading apostrophe stops spreadsheets from running a cell as a formula.
   const cell = v => { let s = String(v || ""); if (/^[=@\t\r]|^[+-](?![\d\s(])/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const rows = people.filter(p => p.opted_in).map(p => cols.map(c => cell(c === "phone" ? pretty(p[c]) : p[c])).join(","));
@@ -234,7 +269,7 @@ $("vcf").onclick = () => {
     "BEGIN:VCARD", "VERSION:3.0", "FN:" + v(fullName(p)), "N:" + v(p.last_name) + ";" + v(p.first_name) + ";;;",
     "EMAIL:" + v(p.email), p.birthday ? "BDAY:" + p.birthday : "",
     p.phone ? "TEL;TYPE=CELL:" + v(p.phone) : "",
-    address(p) ? "ADR;TYPE=HOME:;;" + [p.street, p.city, p.state, p.postal_code, p.country].map(v).join(";") : "",
+    address(p) ? "ADR;TYPE=HOME:;;" + [[p.street, p.unit].filter(Boolean).join(", "), p.city, p.state, p.postal_code, p.country].map(v).join(";") : "",
     "NOTE:" + v(when(p)), "END:VCARD"
   ].filter(Boolean).join("\r\n")).join("\r\n"));
 };
