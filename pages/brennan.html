@@ -1,0 +1,219 @@
+---
+layout: null
+permalink: /brennan/
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Family Directory</title>
+<style>
+  body{font:20px/1.5 system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:16px;background:#fff;color:#111}
+  label{display:block;margin-top:14px;font-weight:600}
+  input[type=text],input[type=email],input[type=tel]{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:2px solid #777;border-radius:8px}
+  input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-right:8px}
+  button{font:inherit;width:100%;padding:14px;margin-top:14px;border:2px solid #1d4ed8;border-radius:8px;background:#1d4ed8;color:#fff;cursor:pointer}
+  button.plain{background:#fff;color:#1d4ed8}
+  .person{border-top:1px solid #ccc;padding:12px 8px;overflow-wrap:anywhere}
+  .stale{color:#555;background:#f3f3f3}
+  #msg{position:sticky;top:0;background:#fef3c7;padding:10px;border-radius:8px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Family Directory</h1>
+<p id="msg" role="status" hidden></p>
+
+<form id="login" hidden>
+  <label for="loginEmail">Your email address</label>
+  <input id="loginEmail" type="email" required autocomplete="email">
+  <button>Email me a sign-in link</button>
+</form>
+
+<main id="app" hidden>
+  <form id="edit" hidden>
+    <h2 id="editTitle">Your details</h2>
+    <p id="freshness"></p>
+    <div id="fields"></div>
+    <label><input type="checkbox" id="opted_in">Show me in the family directory</label>
+    <label id="adminStamp" hidden><input type="checkbox" id="confirmed">I checked this with them</label>
+    <button>Save</button>
+    <button type="button" class="plain" id="stillCorrect">Everything's still correct</button>
+    <button type="button" class="plain" id="backToMe" hidden>Back to my details</button>
+  </form>
+
+  <section id="directory" hidden>
+    <h2>Everyone</h2>
+    <label for="search">Search</label>
+    <input id="search" type="text">
+    <div id="list"></div>
+    <button type="button" class="plain" id="vcf">Download for my phone's contacts</button>
+    <button type="button" class="plain" id="csv">Download as a spreadsheet</button>
+  </section>
+  <button type="button" class="plain" id="signOut">Sign out</button>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// From the Supabase project settings.
+// The publishable (anon) key is safe in a public page. NEVER put the secret or service_role key here.
+const SUPABASE_URL = "https://xmpgreuofgtngbayytai.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iXcohOIfLzxmcNTZWdlkXA_V16cVPU1";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const FIELDS = [["first_name","First name"],["last_name","Last name"],["birthday","Birthday (YYYY-MM-DD)"],["phone","Phone (outside the US, start with +)"],["street","Street address"],["city","City"],
+  ["state","State or province"],["postal_code","ZIP or postal code"],["country","Country"]];
+const $ = id => document.getElementById(id);
+let people = [], me = null, editing = null, isAdmin = false, myEmail = "", loadedFor = null;
+
+for (const [key, label] of FIELDS) {
+  const l = document.createElement("label"); l.textContent = label; l.htmlFor = key;
+  const i = document.createElement("input"); i.id = key; i.type = key === "phone" ? "tel" : "text";
+  if (key === "first_name" || key === "last_name") i.required = true;
+  if (key === "birthday") { i.placeholder = "1950-04-23"; i.pattern = "\\d{4}-\\d{2}-\\d{2}"; i.title = "Year-month-day, for example 1950-04-23"; i.inputMode = "numeric"; i.type = "text"; i.oninput = () => { if (/^\d{8}$/.test(i.value)) i.value = i.value.replace(/(....)(..)(..)/, "$1-$2-$3"); }; }
+  $("fields").append(l, i);
+}
+
+// Stored as E.164 (+14155550123). Returns null for blank, false if it can't be understood.
+function toE164(text) {
+  const s = text.replace(/[\s().-]/g, "");
+  if (!s) return null;
+  if (/^\+[1-9]\d{7,14}$/.test(s)) return s;
+  if (/^1?[2-9]\d{9}$/.test(s)) return "+1" + s.slice(-10);
+  return false;
+}
+const pretty = n => String(n || "").replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "+1 $1 $2 $3");
+
+function say(text) { $("msg").textContent = text; $("msg").hidden = !text; }
+const when = p => p.last_confirmed
+  ? "Confirmed " + new Date(p.last_confirmed).toLocaleDateString("sv-SE")
+  : "Never confirmed";
+const isStale = p => !p.last_confirmed || Date.now() - new Date(p.last_confirmed) > 365 * 864e5;
+const fullName = p => [p.first_name, p.last_name].filter(Boolean).join(" ");
+const address = p => [p.street, p.city, [p.state, p.postal_code].filter(Boolean).join(" "), p.country].filter(Boolean).join(", ");
+
+function fill(p) {
+  editing = p;
+  const mine = p.email === myEmail;
+  for (const [key] of FIELDS) $(key).value = key === "phone" ? pretty(p[key]) : p[key] || "";
+  $("opted_in").checked = p.opted_in;
+  $("confirmed").checked = false;
+  $("editTitle").textContent = mine ? "Your details" : "Editing " + fullName(p);
+  $("freshness").textContent = when(p);
+  $("adminStamp").hidden = mine;
+  $("stillCorrect").hidden = !mine;
+  $("backToMe").hidden = mine || !me;
+  $("edit").hidden = false;
+}
+
+function render() {
+  const q = $("search").value.toLowerCase();
+  $("list").replaceChildren(...people
+    .filter(p => (p.opted_in || isAdmin) && (fullName(p) + " " + address(p)).toLowerCase().includes(q))
+    .map(p => {
+      const d = document.createElement("div");
+      d.className = "person" + (isStale(p) ? " stale" : "");
+      const lines = [fullName(p) + (p.opted_in ? "" : " (not listed)"), p.email, pretty(p.phone), p.birthday && "Birthday " + p.birthday, address(p), when(p)];
+      lines.filter(Boolean).forEach((t, n) => {
+        const e = document.createElement(n ? "div" : "strong"); e.textContent = t; d.append(e);
+      });
+      if (isAdmin) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "plain"; b.textContent = "Edit";
+        b.onclick = () => { say(""); fill(p); $("edit").scrollIntoView(); };
+        d.append(b);
+      }
+      return d;
+    }));
+}
+
+async function load() {
+  const [rows, admin] = await Promise.all([
+    sb.from("members").select("*").order("last_name").order("first_name"),
+    sb.rpc("is_admin")
+  ]);
+  if (rows.error || admin.error) { loadedFor = null; return say("Something went wrong. Please reload the page."); }
+  people = rows.data; isAdmin = admin.data === true;
+  me = people.find(p => p.email === myEmail) || null;
+  if (!me && !isAdmin) return say("This email isn't on the family list. Ask the person who invited you.");
+  const current = (editing && people.find(p => p.id === editing.id)) || me;
+  if (current) fill(current);
+  $("directory").hidden = false;
+  render();
+}
+
+async function save(changes) {
+  const { data, error } = await sb.from("members").update(changes).eq("id", editing.id).select();
+  if (error || !data.length) return say("Not saved. Please try again.");
+  editing = data[0];
+  await load();
+  say("Saved. Thank you!");
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithOtp({
+    email: $("loginEmail").value.trim().toLowerCase(),
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  say(error ? "That didn't work. Please wait a minute and try again."
+            : "Check your email (and your spam folder), then tap the link.");
+};
+
+$("edit").onsubmit = e => {
+  e.preventDefault();
+  const changes = { opted_in: $("opted_in").checked };
+  for (const [key] of FIELDS) changes[key] = $(key).value.trim() || null;
+  changes.phone = toE164($("phone").value);
+  if (changes.phone === false) return say("Please check the phone number. Outside the US, start with + and the country code.");
+  if (editing.email !== myEmail && $("confirmed").checked) changes.last_confirmed = new Date().toISOString();
+  save(changes);
+};
+// Confirms what is already saved; the database stamps today's date.
+$("stillCorrect").onclick = () => {
+  const changed = FIELDS.some(([k]) => $(k).value.trim() !== (k === "phone" ? pretty(editing[k]) : editing[k] || "").trim()) || $("opted_in").checked !== editing.opted_in;
+  if (changed) return say("You changed something. Tap Save instead.");
+  save({ opted_in: editing.opted_in });
+};
+$("backToMe").onclick = () => fill(me);
+$("search").oninput = render;
+$("signOut").onclick = () => sb.auth.signOut().then(() => location.reload());
+
+function download(name, type, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("csv").onclick = () => {
+  const cols = ["first_name","last_name","email","birthday","phone","street","city","state","postal_code","country","last_confirmed"];
+  // The leading apostrophe stops spreadsheets from running a cell as a formula.
+  const cell = v => { let s = String(v || ""); if (/^[=@\t\r]|^[+-](?![\d\s(])/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = people.filter(p => p.opted_in).map(p => cols.map(c => cell(c === "phone" ? pretty(p[c]) : p[c])).join(","));
+  download("family.csv", "text/csv", "\ufeff" + [cols.join(","), ...rows].join("\r\n"));
+};
+$("vcf").onclick = () => {
+  const v = s => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
+  download("family.vcf", "text/vcard", people.filter(p => p.opted_in).map(p => [
+    "BEGIN:VCARD", "VERSION:3.0", "FN:" + v(fullName(p)), "N:" + v(p.last_name) + ";" + v(p.first_name) + ";;;",
+    "EMAIL:" + v(p.email), p.birthday ? "BDAY:" + p.birthday : "",
+    p.phone ? "TEL;TYPE=CELL:" + v(p.phone) : "",
+    address(p) ? "ADR;TYPE=HOME:;;" + [p.street, p.city, p.state, p.postal_code, p.country].map(v).join(";") : "",
+    "NOTE:" + v(when(p)), "END:VCARD"
+  ].filter(Boolean).join("\r\n")).join("\r\n"));
+};
+
+sb.auth.onAuthStateChange((event, session) => {
+  $("login").hidden = !!session;
+  $("app").hidden = !session;
+  if (session && loadedFor !== session.user.id) {
+    loadedFor = session.user.id;
+    myEmail = session.user.email.toLowerCase();
+    say("");
+    setTimeout(load, 0);
+  }
+});
+</script>
+</body>
+</html>
