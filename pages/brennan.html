@@ -13,6 +13,7 @@ noindex: true
   .person .row{display:flex;gap:.6em;margin-top:.35em;white-space:pre-line}
   .person .row svg{flex:none;width:1.1em;height:1.1em;margin-top:.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
   .person strong+.row{margin-top:.5em}
+  .person .confirmed{margin-top:1em}
   #directory-app .person button{width:calc(100% + 1em);margin-left:-.5em}
   #directory-app button:disabled{opacity:.6;cursor:wait}
   #directory-app button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-shadow)}
@@ -157,7 +158,7 @@ function render() {
       if (p.phone) d.append(row("phone", [pretty(p.phone)], "tel:" + p.phone));
       if (addressLines(p).length) d.append(row("home", addressLines(p)));
       if (p.birthday) d.append(row("cake", [p.birthday]));
-      const confirmed = document.createElement("div"); confirmed.className = "muted small"; confirmed.textContent = when(p);
+      const confirmed = document.createElement("div"); confirmed.className = "muted small confirmed"; confirmed.textContent = when(p);
       d.append(confirmed);
       if (isAdmin) {
         const b = document.createElement("button"); b.type = "button"; b.className = "plain"; b.textContent = "Edit";
@@ -263,11 +264,11 @@ $("csv").onclick = () => {
   // The leading apostrophe stops spreadsheets from running a cell as a formula.
   const cell = v => { let s = String(v || ""); if (/^[=@\t\r]|^[+-](?![\d\s(])/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const rows = people.filter(p => p.opted_in).map(p => cols.map(c => cell(c === "phone" ? pretty(p[c]) : p[c])).join(","));
-  download("family.csv", "text/csv", "\ufeff" + [cols.join(","), ...rows].join("\r\n"));
+  download("brennan.csv", "text/csv", "\ufeff" + [cols.join(","), ...rows].join("\r\n"));
 };
 $("vcf").onclick = () => {
   const v = s => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
-  download("family.vcf", "text/vcard", people.filter(p => p.opted_in).map(p => [
+  download("brennan.vcf", "text/vcard", people.filter(p => p.opted_in).map(p => [
     "BEGIN:VCARD", "VERSION:3.0", "FN:" + v(fullName(p)), "N:" + v(p.last_name) + ";" + v(p.first_name) + ";;;",
     "EMAIL:" + v(p.email), p.birthday ? "BDAY:" + p.birthday : "",
     p.phone ? "TEL;TYPE=CELL:" + v(p.phone) : "",
