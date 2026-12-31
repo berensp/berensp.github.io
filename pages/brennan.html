@@ -10,6 +10,7 @@ noindex: true
   #directory-app input[type=checkbox]{width:1.2em;height:1.2em;vertical-align:middle;margin-right:.5em;accent-color:var(--link-color)}
   #directory-app button{font:inherit;width:100%;padding:.7em;margin-top:.8em;border:1px solid var(--link-color);border-radius:4px;background:var(--link-color);color:var(--bg-color);cursor:pointer}
   #directory-app button.plain{background:transparent;color:var(--link-color)}
+  #directory-app button:disabled{opacity:.6;cursor:wait}
   #directory-app button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-shadow)}
   .person{border-top:1px solid var(--border-color);padding:.8em .5em;overflow-wrap:anywhere}
   .stale{background:var(--tag-bg)}
@@ -158,6 +159,14 @@ function setPending(email) {
   pending = email;
   try { sessionStorage.setItem("loginEmail", email); } catch (e) {}
 }
+// Show that something is happening, and block a second click until it finishes.
+async function busy(form, label, work) {
+  const button = form.querySelector("button:not([type=button])"), before = button.textContent;
+  button.disabled = true; button.textContent = label;
+  try { return await work(); }
+  catch (e) { return { error: e }; }
+  finally { button.disabled = false; button.textContent = before; }
+}
 function showSignIn(signedOut) {
   $("login").hidden = !signedOut || !!pending;
   $("verify").hidden = !signedOut || !pending;
@@ -165,16 +174,19 @@ function showSignIn(signedOut) {
 $("login").onsubmit = async e => {
   e.preventDefault();
   const email = $("loginEmail").value.trim().toLowerCase();
-  const { error } = await sb.auth.signInWithOtp({
+  say("Sending your code. This can take a minute, so please stay on this page.");
+  const { error } = await busy($("login"), "Sending…", () => sb.auth.signInWithOtp({
     email, options: { emailRedirectTo: location.origin + location.pathname }
-  });
+  }));
   if (error) return say("That didn't work. Please wait a minute and try again.");
   setPending(email); showSignIn(true);
   say("Check your email (and your spam folder), then type the code here.");
 };
 $("verify").onsubmit = async e => {
   e.preventDefault();
-  const { error } = await sb.auth.verifyOtp({ email: pending, token: $("code").value.replace(/\s/g, ""), type: "email" });
+  say("");
+  const { error } = await busy($("verify"), "Signing in…", () =>
+    sb.auth.verifyOtp({ email: pending, token: $("code").value.replace(/\s/g, ""), type: "email" }));
   if (error) return say("That code didn't work. Check it, or send a new one.");
   setPending(""); $("code").value = "";
 };
