@@ -1,29 +1,22 @@
 ---
-layout: null
+layout: page
+title: Family Directory
 permalink: /brennan/
+noindex: true
 ---
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Family Directory</title>
 <style>
-  body{font:20px/1.5 system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:16px;background:#fff;color:#111}
-  label{display:block;margin-top:14px;font-weight:600}
-  input[type=text],input[type=email],input[type=tel]{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:2px solid #777;border-radius:8px}
-  input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-right:8px}
-  button{font:inherit;width:100%;padding:14px;margin-top:14px;border:2px solid #1d4ed8;border-radius:8px;background:#1d4ed8;color:#fff;cursor:pointer}
-  button.plain{background:#fff;color:#1d4ed8}
-  .person{border-top:1px solid #ccc;padding:12px 8px;overflow-wrap:anywhere}
-  .stale{color:#555;background:#f3f3f3}
-  #msg{position:sticky;top:0;background:#fef3c7;padding:10px;border-radius:8px}
-  [hidden]{display:none!important}
+  #directory-app label{display:block;margin-top:.9em}
+  #directory-app input[type=text],#directory-app input[type=email],#directory-app input[type=tel]{width:100%;box-sizing:border-box;font-size:1.1em;padding:.5em}
+  #directory-app input[type=checkbox]{width:1.2em;height:1.2em;vertical-align:middle;margin-right:.5em;accent-color:var(--link-color)}
+  #directory-app button{font:inherit;width:100%;padding:.7em;margin-top:.8em;border:1px solid var(--link-color);border-radius:4px;background:var(--link-color);color:var(--bg-color);cursor:pointer}
+  #directory-app button.plain{background:transparent;color:var(--link-color)}
+  #directory-app button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-shadow)}
+  .person{border-top:1px solid var(--border-color);padding:.8em .5em;overflow-wrap:anywhere}
+  .stale{background:var(--tag-bg)}
+  #msg{position:sticky;top:0;background:var(--blockquote-bg);border-left:.25em solid var(--blockquote-border);padding:.5em .75em}
+  #directory-app [hidden]{display:none!important}
 </style>
-</head>
-<body>
-<h1>Family Directory</h1>
+<div id="directory-app">
 <p id="msg" role="status" hidden></p>
 
 <form id="login" hidden>
@@ -215,5 +208,4 @@ sb.auth.onAuthStateChange((event, session) => {
   }
 });
 </script>
-</body>
-</html>
+</div>
