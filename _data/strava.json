@@ -1,20 +1,20 @@
 {
-  "name": "'Twas the day before Christmas",
-  "type": "Walk",
-  "distance": "1.19",
-  "duration": 19,
-  "elevation": 30,
-  "date": "2026-12-24T20:09:14Z",
-  "url": "https://www.strava.com/activities/21458914118",
+  "name": "Stairs + Lovers Ln + Ecology Trail",
+  "type": "Run",
+  "distance": "6.19",
+  "duration": 49,
+  "elevation": 260,
+  "date": "2026-12-30T22:10:36Z",
+  "url": "https://www.strava.com/activities/21528322832",
   "last_run_or_ride": {
     "kind": "run",
-    "name": "GGP Moraga Steps",
+    "name": "Stairs + Lovers Ln + Ecology Trail",
     "type": "Run",
-    "distance": "9.52",
-    "elevation": 177,
-    "date": "2026-12-23T23:09:08Z",
-    "url": "https://www.strava.com/activities/21449138788"
+    "distance": "6.19",
+    "elevation": 260,
+    "date": "2026-12-30T22:10:36Z",
+    "url": "https://www.strava.com/activities/21528322832"
   },
-  "ytd_run_distance": "722.01",
+  "ytd_run_distance": "728.20",
   "ytd_ride_distance": "396.26"
 }
