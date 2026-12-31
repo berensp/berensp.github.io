@@ -22,7 +22,14 @@ noindex: true
 <form id="login" hidden>
   <label for="loginEmail">Your email address</label>
   <input id="loginEmail" type="email" required autocomplete="email">
-  <button>Email me a sign-in link</button>
+  <button>Email me a sign-in code</button>
+</form>
+
+<form id="verify" hidden>
+  <label for="code">Code from the email</label>
+  <input id="code" type="text" required inputmode="numeric" autocomplete="one-time-code">
+  <button>Sign in</button>
+  <button type="button" class="plain" id="restart">Send a new code</button>
 </form>
 
 <main id="app" hidden>
@@ -31,7 +38,7 @@ noindex: true
     <p id="freshness"></p>
     <div id="fields"></div>
     <label><input type="checkbox" id="opted_in">Show me in the family directory</label>
-    <label id="adminStamp" hidden><input type="checkbox" id="confirmed">I checked this with them</label>
+    <label id="adminStamp" hidden><input type="checkbox" id="confirmed">Confirming details are up-to-date</label>
     <button>Save</button>
     <button type="button" class="plain" id="stillCorrect">Everything's still correct</button>
     <button type="button" class="plain" id="backToMe" hidden>Back to my details</button>
@@ -144,15 +151,34 @@ async function save(changes) {
   say("Saved. Thank you!");
 }
 
+// Remember the address in case the phone reloads the page while the person reads their email.
+let pending = "";
+try { pending = sessionStorage.getItem("loginEmail") || ""; } catch (e) {}
+function setPending(email) {
+  pending = email;
+  try { sessionStorage.setItem("loginEmail", email); } catch (e) {}
+}
+function showSignIn(signedOut) {
+  $("login").hidden = !signedOut || !!pending;
+  $("verify").hidden = !signedOut || !pending;
+}
 $("login").onsubmit = async e => {
   e.preventDefault();
+  const email = $("loginEmail").value.trim().toLowerCase();
   const { error } = await sb.auth.signInWithOtp({
-    email: $("loginEmail").value.trim().toLowerCase(),
-    options: { emailRedirectTo: location.origin + location.pathname }
+    email, options: { emailRedirectTo: location.origin + location.pathname }
   });
-  say(error ? "That didn't work. Please wait a minute and try again."
-            : "Check your email (and your spam folder), then tap the link.");
+  if (error) return say("That didn't work. Please wait a minute and try again.");
+  setPending(email); showSignIn(true);
+  say("Check your email (and your spam folder), then type the code here.");
 };
+$("verify").onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.verifyOtp({ email: pending, token: $("code").value.replace(/\s/g, ""), type: "email" });
+  if (error) return say("That code didn't work. Check it, or send a new one.");
+  setPending(""); $("code").value = "";
+};
+$("restart").onclick = () => { $("loginEmail").value = pending; setPending(""); say(""); showSignIn(true); };
 
 $("edit").onsubmit = e => {
   e.preventDefault();
@@ -198,7 +224,8 @@ $("vcf").onclick = () => {
 };
 
 sb.auth.onAuthStateChange((event, session) => {
-  $("login").hidden = !!session;
+  if (session) setPending("");
+  showSignIn(!session);
   $("app").hidden = !session;
   if (session && loadedFor !== session.user.id) {
     loadedFor = session.user.id;
