@@ -71,7 +71,7 @@ const badLink = location.hash.includes("error_code=");
 if (badLink) history.replaceState(null, "", location.pathname);
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const FIELDS = [["first_name","First name"],["last_name","Last name"],["birthday","Birthday (YYYY-MM-DD)"],["phone","Phone (outside the US, start with +)"],["street","Street address"],["unit","Apt / unit (if any)"],["city","City"],
+const FIELDS = [["first_name","First name"],["last_name","Last name"],["birthday","Birthday (YYYY-MM-DD)"],["phone","Phone (outside the US, start with +)"],["street","Address line 1"],["unit","Address line 2 (apartment, suite, etc.)"],["city","City"],
   ["state","State or province"],["postal_code","ZIP or postal code"],["country","Country"]];
 const $ = id => document.getElementById(id);
 let people = [], me = null, editing = null, isAdmin = false, myEmail = "", loadedFor = null;
@@ -125,7 +125,7 @@ function row(icon, lines, href) {
 const hasUnit = () => people.some(p => "unit" in p);
 function addressLines(p) {
   const region = [p.state, p.postal_code].filter(Boolean).join(" ");
-  return [[p.street, p.unit].filter(Boolean).join(", "), [p.city, region].filter(Boolean).join(", "), p.country].filter(Boolean);
+  return [p.street, p.unit, [p.city, region].filter(Boolean).join(", "), p.country].filter(Boolean);
 }
 
 function fill(p) {
