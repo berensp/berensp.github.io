@@ -13,6 +13,7 @@ noindex: true
   .person .row{display:flex;gap:.6em;margin-top:.35em;white-space:pre-line}
   .person .row svg{flex:none;width:1.1em;height:1.1em;margin-top:.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
   .person strong+.row{margin-top:.5em}
+  #directory-app .person button{width:calc(100% + 1em);margin-left:-.5em}
   #directory-app button:disabled{opacity:.6;cursor:wait}
   #directory-app button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-shadow)}
   .person{border-top:1px solid var(--border-color);padding:.8em .5em;overflow-wrap:anywhere}
@@ -123,9 +124,10 @@ function row(icon, lines, href) {
 }
 // The "unit" column is optional until it has been added to the database.
 const hasUnit = () => people.some(p => "unit" in p);
+const isUS = c => /^(us|usa|unitedstates(ofamerica)?)$/i.test(String(c || "").replace(/[\s.]/g, ""));
 function addressLines(p) {
   const region = [p.state, p.postal_code].filter(Boolean).join(" ");
-  return [p.street, p.unit, [p.city, region].filter(Boolean).join(", "), p.country].filter(Boolean);
+  return [p.street, p.unit, [p.city, region].filter(Boolean).join(", "), isUS(p.country) ? "" : p.country].filter(Boolean);
 }
 
 function fill(p) {
@@ -153,8 +155,8 @@ function render() {
       d.append(name);
       if (p.email) d.append(row("mail", [p.email], "mailto:" + p.email));
       if (p.phone) d.append(row("phone", [pretty(p.phone)], "tel:" + p.phone));
-      if (p.birthday) d.append(row("cake", [p.birthday]));
       if (addressLines(p).length) d.append(row("home", addressLines(p)));
+      if (p.birthday) d.append(row("cake", [p.birthday]));
       const confirmed = document.createElement("div"); confirmed.className = "muted small"; confirmed.textContent = when(p);
       d.append(confirmed);
       if (isAdmin) {
