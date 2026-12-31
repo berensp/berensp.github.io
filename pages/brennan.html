@@ -34,6 +34,7 @@ noindex: true
 </form>
 
 <main id="app" hidden>
+  <p class="muted small" id="who"></p>
   <form id="edit" hidden>
     <h2 id="editTitle">Your details</h2>
     <p id="freshness"></p>
@@ -62,6 +63,9 @@ noindex: true
 // The publishable (anon) key is safe in a public page. NEVER put the secret or service_role key here.
 const SUPABASE_URL = "https://xmpgreuofgtngbayytai.supabase.co";
 const SUPABASE_KEY = "sb_publishable_iXcohOIfLzxmcNTZWdlkXA_V16cVPU1";
+// An old or used sign-in link comes back with an error in the address. Note it, then tidy the address.
+const badLink = location.hash.includes("error_code=");
+if (badLink) history.replaceState(null, "", location.pathname);
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const FIELDS = [["first_name","First name"],["last_name","Last name"],["birthday","Birthday (YYYY-MM-DD)"],["phone","Phone (outside the US, start with +)"],["street","Street address"],["city","City"],
@@ -238,11 +242,13 @@ $("vcf").onclick = () => {
 sb.auth.onAuthStateChange((event, session) => {
   if (session) setPending("");
   showSignIn(!session);
+  if (!session && badLink && event === "INITIAL_SESSION") say("That sign-in link has expired. Enter your email to get a code.");
   $("app").hidden = !session;
   if (session && loadedFor !== session.user.id) {
     loadedFor = session.user.id;
     myEmail = session.user.email.toLowerCase();
-    say("");
+    $("who").textContent = "Signed in as " + myEmail;
+    say(badLink ? "That sign-in link had expired, but you're still signed in." : "");
     setTimeout(load, 0);
   }
 });
