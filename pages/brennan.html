@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "📇 Brennan Family Directory"
+title: "📇 Brennan Directory"
 permalink: /brennan/
 noindex: true
 ---
@@ -62,7 +62,8 @@ noindex: true
   <button type="button" class="plain" id="signOut">Sign out</button>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Pinned version with an integrity hash. To upgrade, change both together. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script>
 // From the Supabase project settings.
 // The publishable (anon) key is safe in a public page. NEVER put the secret or service_role key here.
@@ -276,12 +277,12 @@ function download(name, type, text) {
 $("csv").onclick = () => {
   const cols = ["first_name","last_name","email","birthday","phone","street","unit","city","state","postal_code","country","link","last_confirmed"];
   // The leading apostrophe stops spreadsheets from running a cell as a formula.
-  const cell = v => { let s = String(v || ""); if (/^[=@\t\r]|^[+-](?![\d\s(])/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const cell = v => { let s = String(v || ""); if (/^[=+\-@\t\r]/.test(s) && !/^\+[\d ]+$/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const rows = people.filter(p => p.opted_in).map(p => cols.map(c => cell(c === "phone" ? pretty(p[c]) : p[c])).join(","));
   download("brennan.csv", "text/csv", "\ufeff" + [cols.join(","), ...rows].join("\r\n"));
 };
 $("vcf").onclick = () => {
-  const v = s => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
+  const v = s => String(s || "").replace(/\\/g, "\\\\").replace(/\r\n?|\n/g, "\\n").replace(/([,;])/g, "\\$1");
   download("brennan.vcf", "text/vcard", people.filter(p => p.opted_in).map(p => [
     "BEGIN:VCARD", "VERSION:3.0", "FN:" + v(fullName(p)), "N:" + v(p.last_name) + ";" + v(p.first_name) + ";;;",
     "EMAIL:" + v(p.email), p.birthday ? "BDAY:" + p.birthday : "",
