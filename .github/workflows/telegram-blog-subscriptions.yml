@@ -34,6 +34,7 @@ jobs:
           const https = require('https');
           const fs = require('fs');
           const yaml = require('js-yaml');
+          const { isPostPublished } = require('./assets/js/date_calculator.js');
 
           const botToken = process.env.TELEGRAM_BLOG_BOT_TOKEN;
           const subscribersFile = '_data/telegram_blog_subscribers.json';
@@ -59,8 +60,6 @@ jobs:
           function loadPosts() {
             const files = fs.readdirSync('_posts')
               .filter(f => f.endsWith('.md')).sort().reverse();
-            const cutoff = new Date();
-            cutoff.setUTCHours(23, 59, 59, 999);
             const posts = [];
             for (const f of files) {
               const raw = fs.readFileSync('_posts/' + f, 'utf8');
@@ -68,7 +67,7 @@ jobs:
               if (!m) continue;
               let fm;
               try { fm = yaml.load(m[1]); } catch (e) { continue; }
-              if (fm.date && new Date(fm.date) > cutoff) continue; // not yet published
+              if (!isPostPublished(m[1], f)) continue; // not yet published
               const slug = fm.slug || f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
               posts.push({
                 path: '_posts/' + f,

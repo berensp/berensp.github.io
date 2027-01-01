@@ -370,13 +370,40 @@ function findSongForDate(date, dailySongs, relativeSongs) {
   return isPlayableSong(fixedSong) ? fixedSong : null;
 }
 
-// Let the GitHub Actions song bots (Node) reuse these; browsers ignore this.
+/**
+ * Whether the site (which builds in Pacific time, see _config.yml) would
+ * publish a post yet. A date with no time means midnight Pacific.
+ * @param {string} frontMatter - The post's raw front matter
+ * @param {string} filename - The post's file name (YYYY-MM-DD-slug.md)
+ * @param {Date} [now] - The moment to judge from
+ * @return {boolean}
+ */
+function isPostPublished(frontMatter, filename, now = new Date()) {
+  const match = frontMatter.match(/^date:[ \t]*["']?([^"'#\r\n]+)/m);
+  const value = (match ? match[1] : filename.slice(0, 10)).trim();
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    // en-CA formats as YYYY-MM-DD
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(now);
+    return value <= today;
+  }
+
+  // A time with no offset is read as UTC, as Jekyll's YAML parser does
+  const hasOffset = /(Z|[+-]\d{1,2}(:?\d{2})?)$/.test(value);
+  const iso = value.replace(/^(\d{4}-\d{2}-\d{2}) +/, '$1T').replace(/ +(?=[Z+-])/, '')
+    .replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+  const instant = new Date(hasOffset ? iso : `${iso}Z`);
+  return Number.isNaN(instant.getTime()) || instant <= now;
+}
+
+// Let the GitHub Actions bots (Node) reuse these; browsers ignore this.
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     calculateEaster,
     calculateDateFromRule,
     formatDateMMDD,
     isPlayableSong,
-    findSongForDate
+    findSongForDate,
+    isPostPublished
   };
 }

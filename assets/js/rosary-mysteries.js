@@ -1,6 +1,7 @@
 function updateRosaryInfo() {
   const currentTime = new Date();
-  const dayOfWeek = currentTime.getDay();
+  // Weekday in Pacific time, matching the time shown below
+  const dayOfWeek = new Date(currentTime.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })).getDay();
   const today = mysteriesData.days[dayOfWeek];
   const tomorrow = mysteriesData.days[(dayOfWeek + 1) % 7];
 

@@ -68,6 +68,7 @@ jobs:
           const https = require('https');
           const fs = require('fs');
           const yaml = require('js-yaml');
+          const { isPostPublished } = require('./assets/js/date_calculator.js');
 
           const botToken = process.env.TELEGRAM_BLOG_BOT_TOKEN;
           const isManual = process.env.EVENT_NAME === 'workflow_dispatch';
@@ -111,14 +112,9 @@ jobs:
 
             // Skip future-dated posts on automatic runs — GitHub Pages won't
             // have published them yet (manual dispatch announces regardless)
-            if (!isManual && fm.date) {
-              const postDate = new Date(fm.date);
-              const today = new Date();
-              today.setUTCHours(23, 59, 59, 999);
-              if (postDate > today) {
-                console.log(`Skipping future-dated post: ${postPath}`);
-                return null;
-              }
+            if (!isManual && !isPostPublished(match[1], postPath.split('/').pop())) {
+              console.log(`Skipping future-dated post: ${postPath}`);
+              return null;
             }
 
             // Build URL per permalink /:categories/:title:output_ext
