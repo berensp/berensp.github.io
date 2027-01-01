@@ -9,14 +9,14 @@ description: What I'm up to these days.
 {% assign last_read = site.data.books | where: "category", "Last Read" | first %}
 
 {% if site.data.strava.last_run_or_ride.date %}
-  {% assign strava_timestamp = site.data.strava.last_run_or_ride.date | date: "%s" | minus: 28800 %}
+  {% assign strava_timestamp = site.data.strava.last_run_or_ride.date | date: "%s" | plus: 0 %}
   {% assign strava_date = strava_timestamp | date: "%Y-%m-%d" %}
 {% else %}
   {% assign strava_timestamp = 0 %}
 {% endif %}
 
 {% if site.data.swarm.timestamp %}
-  {% assign swarm_pst = site.data.swarm.timestamp | minus: 28800 %}
+  {% assign swarm_pst = site.data.swarm.timestamp | plus: 0 %}
   {% assign swarm_date = swarm_pst | date: "%Y-%m-%d" %}
 {% else %}
   {% assign swarm_pst = 0 %}
